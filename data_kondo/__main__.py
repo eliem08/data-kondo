@@ -6,6 +6,7 @@ import sys
 
 from .core import clean, profile, readiness
 from .formats import load_table, write_table
+from .urlsource import load_link
 
 
 def build_parser():
@@ -14,11 +15,13 @@ def build_parser():
     )
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("profile")
-    p.add_argument("csv", metavar="table", help="CSV, TSV, JSON, JSONL or .xlsx file")
+    p.add_argument("csv", metavar="table", nargs="?", help="CSV, TSV, JSON, JSONL or .xlsx file")
+    p.add_argument("--url", help="read the table from a link instead: a Google Sheet or any https file")
     p.add_argument("--sheet", help="Excel sheet name (default: the first)")
     p.add_argument("--json", action="store_true")
     c = sub.add_parser("clean")
-    c.add_argument("csv", metavar="table", help="CSV, TSV, JSON, JSONL or .xlsx file")
+    c.add_argument("csv", metavar="table", nargs="?", help="CSV, TSV, JSON, JSONL or .xlsx file")
+    c.add_argument("--url", help="read the table from a link instead: a Google Sheet or any https file")
     c.add_argument("out", help="output file; .csv, .tsv, .json or .jsonl")
     c.add_argument("--sheet", help="Excel sheet name (default: the first)")
     c.add_argument("--key", help="dedupe on this (cleaned) column name")
@@ -29,7 +32,9 @@ def _run(argv=None):
     ap = build_parser()
     a = ap.parse_args(argv)
 
-    text = load_table(a.csv, a.sheet)
+    if bool(a.csv) == bool(a.url):
+        raise ValueError("give a table file or --url, not both and not neither")
+    text = load_link(a.url, a.sheet) if a.url else load_table(a.csv, a.sheet)
     if a.cmd == "profile":
         prof = profile(text)
         score, issues = readiness(prof)

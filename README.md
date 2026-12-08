@@ -102,6 +102,24 @@ data-kondo profile examples/customers.xlsx --sheet Customers
 data-kondo clean export.jsonl clean.json            # JSON lines in, a JSON array out
 ```
 
+## Straight from a link
+
+```bash
+data-kondo profile --url "https://docs.google.com/spreadsheets/d/<id>/edit#gid=0"
+data-kondo clean --url https://example.com/exports/customers.xlsx clean.json --key e_mail
+```
+
+- **What it reads:**
+  - A Google Sheets link is read as that tab's CSV export; the sheet must be shared as "Anyone with the link
+    can view".
+  - A sheet published to the web works the same way.
+  - Any other https link to a CSV, TSV, JSON, JSONL or Excel file works too; its format comes from the file
+    name or the server's Content-Type.
+- **Safety:** links are fetched on the server when you use the hosted API, so only https links to public
+  addresses are read, every redirect is checked the same way, and downloads stop at 20 MB.
+- **Tested live:** reading a public dataset over https (249 rows, 56 columns). It has not been run against a
+  private Google Sheet.
+
 ## Roadmap
 
 - Excel / Parquet / database table inputs
